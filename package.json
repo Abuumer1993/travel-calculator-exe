@@ -1,0 +1,32 @@
+{
+  "name": "travel-calculator",
+  "productName": "Travel Calculator",
+  "version": "1.0.0",
+  "description": "Travel Calculator - HH Travel & Tours",
+  "author": "HH Travel & Tours",
+  "main": "main.js",
+  "scripts": {
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.hhtravel.travelcalculator",
+    "productName": "Travel Calculator",
+    "artifactName": "TravelCalculator-Setup-${version}.exe",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "package.json", "build/icon.png"],
+    "win": { "target": ["nsis"], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Travel Calculator",
+      "uninstallDisplayName": "Travel Calculator"
+    }
+  }
+}
