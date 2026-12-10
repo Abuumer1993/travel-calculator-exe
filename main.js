@@ -21,9 +21,10 @@ function createWindow() {
   Menu.setApplicationMenu(null);
   win.loadURL(APP_URL);
 
-  // links to other sites (WhatsApp, Google Drive ...) open in the normal browser
+  // Google sign-in (for Drive backup) opens as a small window inside the app;
+  // other links (WhatsApp ...) open in the normal browser
   win.webContents.setWindowOpenHandler(({ url }) => {
-    try { if (new URL(url).host === HOST) return { action: 'allow' }; } catch (e) {}
+    try { const h = new URL(url).host; if (h === HOST || h === 'accounts.google.com') return { action: 'allow', overrideBrowserWindowOptions: { width: 520, height: 680, autoHideMenuBar: true } }; } catch (e) {}
     shell.openExternal(url); return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e, url) => {
