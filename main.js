@@ -19,6 +19,19 @@ function createWindow() {
     webPreferences: { partition: 'persist:travelcalculator', contextIsolation: true, sandbox: true, spellcheck: false }
   });
   Menu.setApplicationMenu(null);
+  // Some AI services (GitHub Models, SambaNova) refuse calls from web pages.
+  // Inside this Windows app we allow them, only for these AI addresses.
+  const AI_HOSTS = ['models.github.ai', 'models.inference.ai.azure.com', 'api.sambanova.ai'];
+  const ses = win.webContents.session;
+  ses.webRequest.onHeadersReceived({ urls: AI_HOSTS.map(h => 'https://' + h + '/*') }, (d, cb) => {
+    const h = {};
+    for (const k of Object.keys(d.responseHeaders || {})) if (!/^access-control-/i.test(k)) h[k] = d.responseHeaders[k];
+    h['Access-Control-Allow-Origin'] = ['https://' + HOST];
+    h['Access-Control-Allow-Headers'] = ['authorization, content-type'];
+    h['Access-Control-Allow-Methods'] = ['GET, POST, OPTIONS'];
+    if (d.method === 'OPTIONS') cb({ responseHeaders: h, statusLine: 'HTTP/1.1 200 OK' });
+    else cb({ responseHeaders: h });
+  });
   win.loadURL(APP_URL);
 
   // Google sign-in (for Drive backup) opens as a small window inside the app;
